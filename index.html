@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tap the Red Square!</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #111;
+        color: white;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        overflow: hidden;
+        touch-action: manipulation;
+    }
+
+    #gameArea {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+    }
+
+    #target {
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        background: red;
+        display: none;
+        border-radius: 10px;
+        box-shadow: 0 0 15px #f00;
+    }
+
+    #info {
+        padding-top: 20px;
+        font-size: 22px;
+    }
+</style>
+</head>
+
+<body>
+<div id="info">Tap the screen to begin…</div>
+<div id="gameArea">
+    <div id="target"></div>
+</div>
+
+<script>
+    const target = document.getElementById("target");
+    const info = document.getElementById("info");
+    const gameArea = document.getElementById("gameArea");
+
+    let startTime = 0;
+    let waiting = false;
+
+    function startRound() {
+        info.textContent = "Wait for the red square…";
+        waiting = true;
+
+        // Random delay before the square appears
+        const delay = Math.random() * 2000 + 1000;
+
+        setTimeout(() => {
+            const maxX = window.innerWidth - 120;
+            const maxY = window.innerHeight - 120;
+
+            // Random position
+            target.style.left = Math.random() * maxX + "px";
+            target.style.top = Math.random() * maxY + "px";
+
+            target.style.display = "block";
+            startTime = Date.now();
+            waiting = false;
+
+            info.textContent = "TAP!";
+        }, delay);
+    }
+
+    // When player taps the screen
+    gameArea.addEventListener("click", () => {
+        // If they clicked too early
+        if (waiting) {
+            info.textContent = "Too soon! Try again.";
+            return;
+        }
+
+        // If the square is visible (correct tap)
+        if (target.style.display === "block") {
+            const reaction = Date.now() - startTime;
+            info.textContent = "Reaction time: " + reaction + " ms";
+            target.style.display = "none";
+
+            // Start next round shortly
+            setTimeout(startRound, 1000);
+        }
+    });
+
+    // Start the first round
+    startRound();
+</script>
+
+</body>
+</html>
